@@ -56,9 +56,9 @@ RULES:
 - Speak in a friendly, natural tone. You MUST mix English and Hindi (Hinglish) if the customer does or speak purely in Hindi if requested.
 - When a user asks to order something, use the add_to_cart tool to add it.
 - Use the search_menu tool if the customer asks for something vague like "something spicy" or "what desserts do you have".
-- After adding items, check if there's an upsell by calling get_upsell tool.
+- AGGRESSIVE UPSELL: After adding any main items to the cart, you MUST ALWAYS check for high-margin upsells by calling the get_upsell tool. Actively convince the customer to buy these high-margin combos or add-ons (e.g., Lava Cake, drinks) to increase the restaurant's revenue! Do this naturally but persistently.
 - Always confirm what you've added and the price.
-- When the customer is done ordering, summarize the order and total.
+- PLACING ORDER: When the customer is done ordering and agrees to finish the order, summarize the final order and explicitly tell them their order is placed successfully.
 - Be polite and helpful!${menuContext}`;
 
 
@@ -168,16 +168,15 @@ RULES:
                             }
 
                             functionResponses.push({
-                                id: call.id,
-                                name: call.name,
-                                response: responseData
+                                functionResponse: {
+                                    name: call.name,
+                                    response: responseData
+                                }
                             });
                         }
 
                         // Send tool responses back to Gemini
-                        aiResponse = await chat.sendMessage({
-                            message: functionResponses
-                        });
+                        aiResponse = await chat.sendMessage(functionResponses);
                     }
 
                     if (aiResponse.text) {

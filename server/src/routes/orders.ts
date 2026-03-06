@@ -12,9 +12,12 @@ orderRouter.get('/', async (req, res) => {
     }
 
     try {
+        const actualId = await resolveRestaurantId(restaurantId);
+        if (!actualId) return res.status(404).json({ error: 'Restaurant not found' });
+
         const orders = await prisma.order.findMany({
             where: {
-                restaurantId,
+                restaurantId: actualId,
                 ...(status && typeof status === 'string' ? { status } : {})
             },
             include: {
@@ -63,6 +66,9 @@ orderRouter.post('/', async (req, res) => {
     const { restaurantId, items, channel } = req.body;
 
     try {
+        const actualId = await resolveRestaurantId(restaurantId);
+        if (!actualId) return res.status(404).json({ error: 'Restaurant not found' });
+
         // Basic calculation for totalAmount based on passed items
         let totalAmount = 0;
         const orderItemsData = items.map((item: any) => {
@@ -79,7 +85,7 @@ orderRouter.post('/', async (req, res) => {
 
         const order = await prisma.order.create({
             data: {
-                restaurantId,
+                restaurantId: actualId,
                 orderNumber: `ORD-${Date.now().toString().slice(-6)}`,
                 status: 'pending',
                 channel: channel || 'web',
@@ -182,6 +188,81 @@ matrixRouter.get('/:restaurantId', async (req, res) => {
         res.json(matrix);
     } catch (error) {
         console.error('Error fetching matrix:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
+// ─── Upsell Router ─────────────────────────────────────────────
+export const upsellRouter = Router();
+
+// Get upsell suggestions for given cart items
+// Called by langGraph-backend when the AI wants to suggest add-ons
+upsellRouter.get('/:restaurantId', async (req, res) => {
+    try {
+        const actualId = await resolveRestaurantId(req.params.restaurantId);
+        if (!actualId) return res.status(404).json({ error: 'Restaurant not found' });
+
+        const itemIdsParam = req.query.itemIds as string;
+        const itemIds = itemIdsParam ? itemIdsParam.split(',').filter(Boolean) : [];
+
+        if (itemIds.length === 0) {
+            return res.json({ success: false, message: 'No items to check for upsell' });
+        }
+
+        // Try Redis first (fast path)
+        try {
+            const { redis } = await import('../lib/redis.js');
+            for (const itemId of itemIds) {
+                const key = `upsell:${actualId}:${itemId}`;
+                const cachedRule = await redis.get(key);
+                if (cachedRule) {
+                    const rule = JSON.parse(cachedRule);
+                    // Fetch the suggested item details
+                    const suggestedItem = await prisma.menuItem.findUnique({
+                        where: { id: rule.suggestionId },
+                        select: { id: true, name: true, sellingPrice: true, description: true }
+                    });
+                    return res.json({
+                        success: true,
+                        triggerItemId: itemId,
+                        suggestItem: suggestedItem,
+                        pitch: rule.reasoning,
+                        source: 'redis'
+                    });
+                }
+            }
+        } catch (redisErr) {
+            console.warn('Redis unavailable, falling back to DB:', redisErr);
+        }
+
+        // Fallback to DB upsell rules
+        const rules = await prisma.upsellRule.findMany({
+            where: {
+                triggerItemId: { in: itemIds },
+                isActive: true
+            },
+            include: {
+                suggestItem: {
+                    select: { id: true, name: true, sellingPrice: true, description: true }
+                }
+            },
+            take: 1
+        });
+
+        if (rules.length > 0) {
+            const rule = rules[0];
+            return res.json({
+                success: true,
+                triggerItemId: rule.triggerItemId,
+                suggestItem: rule.suggestItem,
+                pitch: rule.reasoning,
+                source: 'database'
+            });
+        }
+
+        res.json({ success: false, message: 'No upsell suggestions found' });
+    } catch (error) {
+        console.error('Error fetching upsell:', error);
         res.status(500).json({ error: 'Internal Server Error' });
     }
 });

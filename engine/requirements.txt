@@ -1,0 +1,25 @@
+# FastAPI & Server
+fastapi
+uvicorn[standard]
+
+# Data Processing
+pandas
+numpy
+
+# Database
+sqlalchemy
+pg8000
+
+# Redis
+redis
+
+# AI / LLM
+google-genai
+
+# HTTP Client (webhook callbacks)
+httpx
+
+# Configuration & Validation
+pydantic
+pydantic-settings
+python-dotenv

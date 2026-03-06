@@ -1,0 +1,27 @@
+﻿src/agents/voiceAgent.ts(68,28): error TS2345: Argument of type '"greet"' is not assignable to parameter of type '"__start__"'.
+src/agents/voiceAgent.ts(71,22): error TS2345: Argument of type '"greet"' is not assignable to parameter of type '"__start__" | "__start__"[]'.
+src/agents/voiceAgent.ts(74,34): error TS2345: Argument of type '"order"' is not assignable to parameter of type '"__start__"'.
+src/agents/voiceAgent.ts(79,22): error TS2345: Argument of type '"upsell"' is not assignable to parameter of type '"__start__" | "__start__"[]'.
+src/agents/voiceAgent.ts(80,22): error TS2345: Argument of type '"checkout"' is not assignable to parameter of type '"__start__" | "__start__"[]'.
+src/queues/analysisQueue.ts(11,59): error TS2322: Type 'Redis' is not assignable to type 'ConnectionOptions'.
+  Type 'Redis' is not assignable to type 'ClusterOptions | Redis | Cluster'.
+    Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/Redis").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/Redis").default'.
+      Types of property 'options' are incompatible.
+        Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/redis/RedisOptions").RedisOptions' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/redis/RedisOptions").RedisOptions'.
+          Type 'RedisOptions' is not assignable to type 'CommonRedisOptions'.
+            Types of property 'Connector' are incompatible.
+              Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined'.
+                Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/ConnectorConstructor").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default'.
+                  Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/AbstractConnector").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/AbstractConnector").default'.
+                    Property 'connecting' is protected but type 'AbstractConnector' is not a class derived from 'AbstractConnector'.
+src/queues/analysisQueue.ts(48,6): error TS2322: Type 'Redis' is not assignable to type 'ConnectionOptions'.
+  Type 'Redis' is not assignable to type 'ClusterOptions | Redis | Cluster'.
+    Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/Redis").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/Redis").default'.
+      Types of property 'options' are incompatible.
+        Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/redis/RedisOptions").RedisOptions' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/redis/RedisOptions").RedisOptions'.
+          Type 'RedisOptions' is not assignable to type 'CommonRedisOptions'.
+            Types of property 'Connector' are incompatible.
+              Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined'.
+                Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/ConnectorConstructor").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/ConnectorConstructor").default'.
+                  Type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/ioredis/built/connectors/AbstractConnector").default' is not assignable to type 'import("C:/Users/divyp/Desktop/hackamined/server/node_modules/bullmq/node_modules/ioredis/built/connectors/AbstractConnector").default'.
+                    Property 'connecting' is protected but type 'AbstractConnector' is not a class derived from 'AbstractConnector'.

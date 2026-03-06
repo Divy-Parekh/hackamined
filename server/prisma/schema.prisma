@@ -1,0 +1,142 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector, uuid_ossp(map: "uuid-ossp")]
+}
+
+model Restaurant {
+  id        String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name      String
+  slug      String       @unique
+  settings  Json         @default("{}")
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  menuItems    MenuItem[]
+  orders       Order[]
+  menuMatrices MenuMatrix[]
+
+  @@map("restaurants")
+}
+
+model MenuItem {
+  id                 String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  restaurantId       String   @map("restaurant_id") @db.Uuid
+  name               String
+  description        String
+  sellingPrice       Decimal  @map("selling_price") @db.Decimal(10, 2)
+  cogs               Decimal  @db.Decimal(10, 2)
+  contributionMargin Decimal? @map("contribution_margin") @db.Decimal(10, 2)
+  salesCount         Int      @default(0) @map("sales_count")
+  category           String
+  matrixQuadrant     String?  @map("matrix_quadrant") // Star, Puzzle, Plowhorse, Dog
+  isActive           Boolean  @default(true) @map("is_active")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  restaurant         Restaurant           @relation(fields: [restaurantId], references: [id])
+  modifierGroups     ModifierGroup[]
+  orderItems         OrderItem[]
+  upsellRuleTriggers UpsellRule[]         @relation("TriggerItem")
+  upsellRuleSuggests UpsellRule[]         @relation("SuggestItem")
+  embeddings         MenuItemEmbedding[]
+
+  @@map("menu_items")
+}
+
+model ModifierGroup {
+  id            String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  menuItemId    String  @map("menu_item_id") @db.Uuid
+  name          String
+  minSelections Int     @default(0) @map("min_selections")
+  maxSelections Int     @map("max_selections")
+
+  menuItem      MenuItem   @relation(fields: [menuItemId], references: [id])
+  modifiers     Modifier[]
+
+  @@map("modifier_groups")
+}
+
+model Modifier {
+  id         String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  groupId    String  @map("group_id") @db.Uuid
+  name       String
+  extraPrice Decimal @default(0) @map("extra_price") @db.Decimal(10, 2)
+
+  group      ModifierGroup @relation(fields: [groupId], references: [id])
+
+  @@map("modifiers")
+}
+
+model Order {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  restaurantId String   @map("restaurant_id") @db.Uuid
+  orderNumber  String   @map("order_number")
+  status       String   @default("pending") // pending, confirmed, preparing, ready, completed
+  totalAmount  Decimal  @map("total_amount") @db.Decimal(10, 2)
+  wasUpsold    Boolean  @default(false) @map("was_upsold")
+  rawKot       Json     @map("raw_kot")
+  channel      String   @default("voice") // voice, web, walk-in
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  orderItems   OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  orderId          String  @map("order_id") @db.Uuid
+  menuItemId       String  @map("menu_item_id") @db.Uuid
+  quantity         Int
+  unitPrice        Decimal @map("unit_price") @db.Decimal(10, 2)
+  selectedModifiers Json    @default("[]") @map("selected_modifiers")
+  isUpsellItem     Boolean @default(false) @map("is_upsell_item")
+
+  order            Order    @relation(fields: [orderId], references: [id])
+  menuItem         MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@map("order_items")
+}
+
+model UpsellRule {
+  id                  String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  triggerItemId       String   @map("trigger_item_id") @db.Uuid
+  suggestItemId       String   @map("suggest_item_id") @db.Uuid
+  expectedMarginBoost Decimal  @map("expected_margin_boost") @db.Decimal(10, 2)
+  reasoning           String
+  isActive            Boolean  @default(true) @map("is_active")
+  generatedAt         DateTime @default(now()) @map("generated_at")
+
+  triggerItem         MenuItem @relation("TriggerItem", fields: [triggerItemId], references: [id])
+  suggestItem         MenuItem @relation("SuggestItem", fields: [suggestItemId], references: [id])
+
+  @@map("upsell_rules")
+}
+
+model MenuMatrix {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  restaurantId   String   @map("restaurant_id") @db.Uuid
+  matrixSnapshot Json     @map("matrix_snapshot")
+  computedAt     DateTime @default(now()) @map("computed_at")
+
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@map("menu_matrices")
+}
+
+model MenuItemEmbedding {
+  id          String                   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  menuItemId  String                   @map("menu_item_id") @db.Uuid
+  // pgvector extension requires Unsupported mapping in Prisma for Vector datatype
+  embedding   Unsupported("vector")?
+  sourceText  String                   @map("source_text")
+
+  menuItem    MenuItem                 @relation(fields: [menuItemId], references: [id])
+
+  @@map("menu_item_embeddings")
+}

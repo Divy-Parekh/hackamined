@@ -1,0 +1,21 @@
+import { BaseMessage } from "@langchain/core/messages";
+import { Annotation } from "@langchain/langgraph";
+
+// Define the cart item structure
+export interface CartItem {
+  id: string;
+  name: string;
+  price: number;
+}
+
+// Define the state of the agent
+export const AgentState = Annotation.Root({
+  messages: Annotation<BaseMessage[]>({
+    reducer: (x, y) => x.concat(y),
+    default: () => [],
+  }),
+  cart: Annotation<CartItem[]>({
+    reducer: (x, y) => x.concat(y),
+    default: () => [],
+  }),
+});

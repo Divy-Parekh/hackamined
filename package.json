@@ -1,0 +1,28 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "ts-node --transpile-only index.ts",
+    "dev": "nodemon --exec ts-node --transpile-only index.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.44.0",
+    "@langchain/core": "^0.3.42",
+    "@langchain/google-genai": "^0.1.9",
+    "@langchain/langgraph": "^0.2.49",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.5",
+    "@types/ws": "^8.18.1",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3"
+  }
+}
